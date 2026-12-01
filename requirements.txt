@@ -1,4 +1,6 @@
-streamlit>=1.49.0pandas
+streamlit>=1.49.0
+pandas
 plotly
 matplotlib
 lifelines
+python-dotenv

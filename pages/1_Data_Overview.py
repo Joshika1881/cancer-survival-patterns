@@ -1,3 +1,4 @@
+from config import DATA_PATH
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -10,7 +11,7 @@ import plotly.express as px
 
 @st.cache_data
 def load_data():
-    return pd.read_csv("data/seer_breast_cancer_cleaned.csv")
+    return pd.read_csv(DATA_PATH)
 
 
 df = load_data()

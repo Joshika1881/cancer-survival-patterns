@@ -1,3 +1,4 @@
+from config import DATA_PATH
 import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
@@ -11,7 +12,7 @@ BANDS = ["rgba(99,110,250,0.15)", "rgba(239,85,59,0.15)", "rgba(0,204,150,0.15)"
 
 @st.cache_data
 def load_data():
-    data = pd.read_csv("data/seer_breast_cancer_cleaned.csv")
+    data = pd.read_csv(DATA_PATH)
     data["event"] = (data["Status"] == "Dead").astype(int)
     data["stage_group"] = data["6th Stage"].str.startswith("III").map({True: "Stage III", False: "Stage II"})
     return data
