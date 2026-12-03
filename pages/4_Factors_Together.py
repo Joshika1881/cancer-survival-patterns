@@ -7,7 +7,7 @@ from lifelines import CoxPHFitter
 
 from analysis_groups import prepare_analysis_groups, GRADE_GROUPS
 
-DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "seer_breast_cancer_cleaned.csv"
+from config import DATA_PATH
 
 LABELS = {
     "age_per_10_years": "Age (per 10 years)",

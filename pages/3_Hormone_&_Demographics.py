@@ -18,7 +18,7 @@ LABELS = {
     "Poorly differentiated; Grade III": "Grade III",
     "Undifferentiated; anaplastic; Grade IV": "Grade IV",
 }
-DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "seer_breast_cancer_cleaned.csv"
+from config import DATA_PATH
 
 
 @st.cache_data

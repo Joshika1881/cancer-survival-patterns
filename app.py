@@ -1,4 +1,11 @@
 import streamlit as st
+from data_utils import (
+    load_data,
+    get_patient_count,
+    get_age_range,
+    get_stage_range
+)
+
 
 st.set_page_config(
     page_title="Breast Cancer Survival Patterns",
@@ -26,18 +33,23 @@ st.divider()
 
 st.subheader("Project Overview")
 
+df = load_data()
+patient_count = get_patient_count(df)
+min_age, max_age = get_age_range(df)
+first_stage, last_stage = get_stage_range(df)
+
 col1, col2, col3 = st.columns(3)
 
 with col1:
-    st.metric("Patients", "4,023")
+    st.metric("Patients", f"{patient_count:,}")
     st.caption("Patients included in the cleaned dataset")
 
 with col2:
-    st.metric("Age Range", "30–69")
+    st.metric("Age Range", f"{min_age}–{max_age}")
     st.caption("Age range represented in the dataset")
 
 with col3:
-    st.metric("Cancer Stages", "IIA–IIIC")
+    st.metric("Cancer Stages", f"{first_stage}–{last_stage}")
     st.caption("Clinical stages represented in the dataset")
 
 st.divider()
