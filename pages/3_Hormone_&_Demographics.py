@@ -32,6 +32,12 @@ def show_group_comparison(df, group, status="Both"):
     )
     totals = counts.sum(axis=1)
     percentages = counts.div(totals.replace(0, float("nan")), axis=0) * 100
+    summary = counts.rename(columns={
+        "Positive": "Positive patients", "Negative": "Negative patients",
+    }).copy()
+    summary["Total patients"] = totals
+    summary["Positive (%)"] = percentages["Positive"].round(1)
+    summary["Negative (%)"] = percentages["Negative"].round(1)
     percentages.index = [
         f"{LABELS.get(label, label)} (n={total:,})"
         for label, total in totals.items()
@@ -48,6 +54,12 @@ def show_group_comparison(df, group, status="Both"):
         category_orders={"Hormone Status": STATUSES}, range_y=[0, 100],
     )
     st.plotly_chart(figure, use_container_width=True)
+    if st.checkbox("Show comparison counts and percentages"):
+        st.dataframe(summary, use_container_width=True)
+        st.caption(
+            "The table includes both hormone statuses for the selected ages. "
+            "The status dropdown controls which bars appear in the chart."
+        )
     st.write("Percentages use all patients with known hormone status in each group. Group sizes are shown in the labels.")
     if group == "Race":
         st.caption("Other includes American Indian/Alaska Native and Asian/Pacific Islander patients.")
@@ -75,7 +87,25 @@ def main():
         st.stop()
 
     df = prepare_analysis_groups(df)
-    st.subheader("Overall Survival")
+    total_patients = len(df)
+    age = pd.to_numeric(df["Age"], errors="coerce")
+    min_age, max_age = int(age.min()), int(age.max())
+    age_range = st.slider(
+        "Age range (years)", min_value=min_age, max_value=max_age,
+        value=(min_age, max_age),
+    )
+    df = df.loc[age.between(*age_range)].copy()
+    st.caption(
+        f"Showing {len(df):,} of {total_patients:,} patients "
+        f"({len(df) / total_patients:.1%}), ages "
+        f"{age_range[0]}–{age_range[1]}. "
+        "All summaries and charts on this page use the selected ages."
+    )
+    if df.empty:
+        st.info("No patients in this age range. Select a wider range.")
+        return
+
+    st.subheader("Survival in Selected Ages")
     months = pd.to_numeric(df["Survival Months"], errors="coerce")
     valid = months.ge(0) & df["Death Event"].notna()
     columns = st.columns(3)

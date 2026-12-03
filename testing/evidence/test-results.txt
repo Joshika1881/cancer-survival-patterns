@@ -1,0 +1,33 @@
+test_analysis_groups (test_project.ProjectTests) ... ok
+test_analysis_pages_open (test_project.ProjectTests) ... 2026-12-02 22:07:09.509 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-02 22:07:09.663 The keyword arguments have been deprecated and will be removed in a future release. Use `config` instead to specify Plotly configuration options.
+2026-12-02 22:07:09.678 The keyword arguments have been deprecated and will be removed in a future release. Use `config` instead to specify Plotly configuration options.
+2026-12-02 22:07:09.689 The keyword arguments have been deprecated and will be removed in a future release. Use `config` instead to specify Plotly configuration options.
+2026-12-02 22:07:09.701 The keyword arguments have been deprecated and will be removed in a future release. Use `config` instead to specify Plotly configuration options.
+2026-12-02 22:07:09.712 The keyword arguments have been deprecated and will be removed in a future release. Use `config` instead to specify Plotly configuration options.
+2026-12-02 22:07:09.736 The keyword arguments have been deprecated and will be removed in a future release. Use `config` instead to specify Plotly configuration options.
+2026-12-02 22:07:09.738 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-02 22:07:10.446 The keyword arguments have been deprecated and will be removed in a future release. Use `config` instead to specify Plotly configuration options.
+2026-12-02 22:07:10.459 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-02 22:07:10.509 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_dataset (test_project.ProjectTests) ... ok
+test_homepage (test_project.ProjectTests) ... 2026-12-02 22:07:10.570 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_hormone_age_filter_and_table (test_project.ProjectTests) ... 2026-12-02 22:07:10.574 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-02 22:07:10.657 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-12-02 22:07:10.728 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.237s
+
+OK
