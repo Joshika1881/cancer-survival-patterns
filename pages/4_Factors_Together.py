@@ -1,67 +1,18 @@
-from pathlib import Path
-
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from lifelines import CoxPHFitter
-
-from analysis_groups import prepare_analysis_groups, GRADE_GROUPS
 
 from config import DATA_PATH
-
-LABELS = {
-    "age_per_10_years": "Age (per 10 years)",
-    "T2": "Tumor T2 (vs T1)",
-    "T3": "Tumor T3 (vs T1)",
-    "T4": "Tumor T4 (vs T1)",
-    "N2": "Lymph nodes N2 (vs N1)",
-    "N3": "Lymph nodes N3 (vs N1)",
-    "grade_II": "Grade II (vs I)",
-    "grade_III_IV": "Grade III–IV (vs I)",
-    "hormone_negative": "Hormone negative (vs positive)",
-    "race_black": "Race: Black (vs White)",
-    "race_other": "Race: Other (vs White)",
-}
+from cox_analysis import CoxAnalysis
 
 @st.cache_data
-def load_model_data(path):
-    df = prepare_analysis_groups(pd.read_csv(path))
-
-    model_df = pd.DataFrame()
-    model_df["months"] = df["Survival Months"]
-    model_df["event"] = df["Death Event"].astype(int)
-    model_df["age_per_10_years"] = df["Age"] / 10
-
-    model_df["T2"] = (df["T Stage"] == "T2").astype(int)
-    model_df["T3"] = (df["T Stage"] == "T3").astype(int)
-    model_df["T4"] = (df["T Stage"] == "T4").astype(int)
-
-    model_df["N2"] = (df["N Stage"] == "N2").astype(int)
-    model_df["N3"] = (df["N Stage"] == "N3").astype(int)
-
-    model_df["grade_II"] = (df["Grade Group"] == GRADE_GROUPS[1]).astype(int)
-    model_df["grade_III_IV"] = (df["Grade Group"] == GRADE_GROUPS[2]).astype(int)
-
-    model_df["hormone_negative"] = (df["Hormone Status"] == "Negative").astype(int)
-
-    model_df["race_black"] = (df["Race"] == "Black").astype(int)
-    model_df["race_other"] = df["Race"].str.startswith("Other").astype(int)
-
-    is_distant = df["A Stage"] == "Distant"
-    return model_df, is_distant
+def load_data(path):
+    return pd.read_csv(path)
 
 @st.cache_data
-@st.cache_data
-def fit_cox(model_df, stratify):
-    cph = CoxPHFitter()
-    if stratify:
-        cph.fit(model_df, duration_col="months", event_col="event", strata=["hormone_negative"])
-    else:
-        cph.fit(model_df, duration_col="months", event_col="event")
-    results = cph.summary[["exp(coef)", "exp(coef) lower 95%", "exp(coef) upper 95%", "p"]]
-    results.columns = ["Hazard ratio", "Lower 95%", "Upper 95%", "p-value"]
-    results.index = [LABELS[name] for name in results.index]
-    return results
+def run_cox(data, stratify, remove_distant):
+    analysis = CoxAnalysis(data).fit(stratify=stratify, remove_distant=remove_distant)
+    return analysis.results(), analysis.n_patients, analysis.n_deaths
 
 def format_p(p):
     if p < 0.001:
@@ -102,21 +53,26 @@ st.write(
     "to look at all factors together and shows how much each one changes the risk of death."
 )
 
-model_df, is_distant = load_model_data(DATA_PATH)
+try:
+    data = load_data(DATA_PATH)
+except FileNotFoundError:
+    st.error(f"Data file not found at {DATA_PATH}. Check DATA_PATH in your .env file.")
+    st.stop()
 
 st.subheader("Model options")
 left, right = st.columns(2)
 stratify = left.checkbox("Split the model by hormone status")
 remove_distant = right.checkbox("Remove the 92 Distant patients")
 
-if remove_distant:
-    model_df = model_df[~is_distant]
-
-results = fit_cox(model_df, stratify)
+try:
+    results, n_patients, n_deaths = run_cox(data, stratify, remove_distant)
+except (ValueError, RuntimeError) as error:
+    st.error(str(error))
+    st.stop()
 
 col1, col2 = st.columns(2)
-col1.metric("Patients in model", f"{len(model_df):,}")
-col2.metric("Deaths", f"{model_df['event'].sum():,}")
+col1.metric("Patients in model", f"{n_patients:,}")
+col2.metric("Deaths", f"{n_deaths:,}")
 
 st.subheader("Hazard Ratios")
 st.plotly_chart(forest_plot(results), width="stretch")
