@@ -26,12 +26,18 @@ def load_data(path):
     return pd.read_csv(path)
 
 
-def show_group_comparison(df, group):
+def show_group_comparison(df, group, status="Both"):
     counts = pd.crosstab(df[group], df["Hormone Status"]).reindex(
         columns=STATUSES, fill_value=0
     )
     totals = counts.sum(axis=1)
     percentages = counts.div(totals.replace(0, float("nan")), axis=0) * 100
+    summary = counts.rename(columns={
+        "Positive": "Positive patients", "Negative": "Negative patients",
+    }).copy()
+    summary["Total patients"] = totals
+    summary["Positive (%)"] = percentages["Positive"].round(1)
+    summary["Negative (%)"] = percentages["Negative"].round(1)
     percentages.index = [
         f"{LABELS.get(label, label)} (n={total:,})"
         for label, total in totals.items()
@@ -40,17 +46,25 @@ def show_group_comparison(df, group):
     chart_data = percentages.reset_index().melt(
         id_vars=group, var_name="Hormone Status", value_name="Percent"
     )
+    if status != "Both":
+        chart_data = chart_data[chart_data["Hormone Status"] == status]
     figure = px.bar(
         chart_data, x=group, y="Percent", color="Hormone Status",
         barmode="stack", title=f"Hormone Status by {group}",
         category_orders={"Hormone Status": STATUSES}, range_y=[0, 100],
     )
     st.plotly_chart(figure, use_container_width=True)
-    st.write("This chart compares positive and negative hormone status within each group. Group sizes are shown in the labels.")
+    if st.checkbox("Show comparison counts and percentages"):
+        st.dataframe(summary, use_container_width=True)
+        st.caption(
+            "The table includes both hormone statuses for the selected ages. "
+            "The status dropdown controls which bars appear in the chart."
+        )
+    st.write("Percentages use all patients with known hormone status in each group. Group sizes are shown in the labels.")
     if group == "Race":
         st.caption("Other includes American Indian/Alaska Native and Asian/Pacific Islander patients.")
     elif group == "Age Group":
-        st.caption("Age groups: under 50, 50–59, and 60–69. Other ages and missing ages are excluded from this chart.")
+        st.caption("Age groups: under 50, 50–59, and 60–69.")
     elif group == "Grade Group":
         st.caption("Grades III and IV are combined because Grade IV has a small sample.")
 
@@ -73,7 +87,25 @@ def main():
         st.stop()
 
     df = prepare_analysis_groups(df)
-    st.subheader("Overall Survival")
+    total_patients = len(df)
+    age = pd.to_numeric(df["Age"], errors="coerce")
+    min_age, max_age = int(age.min()), int(age.max())
+    age_range = st.slider(
+        "Age range (years)", min_value=min_age, max_value=max_age,
+        value=(min_age, max_age),
+    )
+    df = df.loc[age.between(*age_range)].copy()
+    st.caption(
+        f"Showing {len(df):,} of {total_patients:,} patients "
+        f"({len(df) / total_patients:.1%}), ages "
+        f"{age_range[0]}–{age_range[1]}. "
+        "All summaries and charts on this page use the selected ages."
+    )
+    if df.empty:
+        st.info("No patients in this age range. Select a wider range.")
+        return
+
+    st.subheader("Survival in Selected Ages")
     months = pd.to_numeric(df["Survival Months"], errors="coerce")
     valid = months.ge(0) & df["Death Event"].notna()
     columns = st.columns(3)
@@ -95,9 +127,13 @@ def main():
     st.plotly_chart(figure, use_container_width=True)
     st.write("Hormone status is positive if ER or PR is positive, and negative if both are negative.")
 
-    for group in ["Age Group", "Race", "Marital Status", "Grade Group", "Stage", "Stage Group"]:
-        st.subheader(f"Hormone Status by {group}")
-        show_group_comparison(df, group)
+    st.subheader("Compare Hormone Status")
+    group = st.selectbox(
+        "Compare by:",
+        ["Age Group", "Race", "Marital Status", "Grade Group", "Stage", "Stage Group"],
+    )
+    status = st.selectbox("Show hormone status:", ["Both", "Positive", "Negative"])
+    show_group_comparison(df, group, status)
     st.caption("Comparisons describe this dataset and do not establish causes or survival effects.")
 
 
