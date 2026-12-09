@@ -1,4 +1,3 @@
-cat > README.md <<'EOF'
 # Cancer Survival Patterns
 
 ## 1. Abstract / Overview
