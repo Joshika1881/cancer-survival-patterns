@@ -31,6 +31,26 @@ def show_group_comparison(df, group, status="Both"):
         columns=STATUSES, fill_value=0
     )
     totals = counts.sum(axis=1)
+
+    # Flag groups with small sample sizes.
+    small_groups = totals[totals < 30]
+
+    st.caption(
+        "Groups with fewer than 30 patients are flagged "
+        "for cautious interpretation."
+    )
+
+    if not small_groups.empty:
+        details = ", ".join(
+            f"{LABELS.get(label, label)} (n={total:,})"
+            for label, total in small_groups.items()
+        )
+        st.warning(
+            f"Small sample size: {details}. "
+            "Percentages for these groups may be unstable "
+            "and should be interpreted cautiously."
+        )
+
     percentages = counts.div(totals.replace(0, float("nan")), axis=0) * 100
     summary = counts.rename(columns={
         "Positive": "Positive patients", "Negative": "Negative patients",
