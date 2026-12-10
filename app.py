@@ -29,6 +29,19 @@ st.info(
     "Use the navigation menu in the sidebar to explore each section of the application."
 )
 
+
+st.warning(
+    """
+    **Demographic Bias Notice**
+
+    Certain demographic groups are underrepresented in this
+    dataset. Unequal sample sizes may affect the reliability
+    of survival comparisons. Results should be interpreted
+    cautiously and should not be generalized to all breast
+    cancer patients.
+    """
+)
+
 st.divider()
 
 st.subheader("Project Overview")
