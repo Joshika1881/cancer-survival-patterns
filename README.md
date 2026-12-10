@@ -1,5 +1,9 @@
 # Cancer Survival Patterns
 
+## Live Application
+
+[Launch Cancer Survival Patterns App](https://cancer-survival-patterns.streamlit.app)
+
 ## 1. Abstract / Overview
 
 Cancer Survival Patterns is an interactive Streamlit web application designed to explore breast cancer survival outcomes across demographic and clinical characteristics. The application examines how age, cancer stage, tumor grade, hormone receptor status, and other patient characteristics are associated with survival.
@@ -169,10 +173,13 @@ Uses Cox proportional hazards regression to examine how multiple patient charact
     ├── data/
     ├── notebooks/
     ├── pages/
+    ├── tests/
+    ├── testing/
     ├── .gitignore
     ├── analysis_groups.py
     ├── app.py
     ├── config.py
+    ├── cox_analysis.py
     ├── data_utils.py
     ├── requirements.txt
     └── README.md
@@ -180,9 +187,12 @@ Uses Cox proportional hazards regression to examine how multiple patient charact
 - `data/`: Original and cleaned datasets.
 - `notebooks/`: Data cleaning and exploratory analysis.
 - `pages/`: Individual Streamlit application pages.
+- `tests/`: Automated project tests.
+- `testing/`: Testing documentation and evidence.
 - `analysis_groups.py`: Shared grouping functions.
 - `app.py`: Main application entry point.
 - `config.py`: Shared dataset path configuration.
+- `cox_analysis.py`: Python class for Cox proportional hazards analysis.
 - `data_utils.py`: Reusable data-loading and summary functions.
 - `requirements.txt`: Required Python dependencies.
 - `.gitignore`: Excludes local environment files and unnecessary generated files.
@@ -244,7 +254,7 @@ Use the sidebar to navigate between Data Overview, Stage Survival, Hormone & Dem
 
 - Joshika Sathyamathan
 - Sai Charan Pamidi
-- Han
+- Han Zi
 
 ## Course Information
 
@@ -267,4 +277,3 @@ Fall 2026
 ## Disclaimer
 
 This application was developed for academic and educational purposes. It is not intended to provide medical advice, clinical recommendations, diagnoses, or individualized survival predictions.
-EOF
