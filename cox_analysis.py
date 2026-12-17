@@ -10,6 +10,9 @@ REQUIRED_COLUMNS = [
     "Estrogen Status", "Progesterone Status", "Survival Months", "Status",
 ]
 
+OTHER_RACE = "Other (American Indian/AK Native, Asian/Pacific Islander)"
+VALID_RACES = ("White", "Black", OTHER_RACE)
+
 LABELS = {
     "age_per_10_years": "Age (per 10 years)",
     "T2": "Tumor T2 (vs T1)",
@@ -36,6 +39,15 @@ class CoxAnalysis:
         missing = [column for column in REQUIRED_COLUMNS if column not in data.columns]
         if missing:
             raise ValueError(f"The dataset is missing required columns: {', '.join(missing)}")
+
+        # Only White should have zero for both race indicators.
+        invalid_race = ~data["Race"].isin(VALID_RACES)
+        if invalid_race.any():
+            raise ValueError(
+                f"Missing or unsupported Race values in {invalid_race.sum()} "
+                "record(s). Check the Race column against the dataset's "
+                "documented categories before fitting the Cox model."
+            )
 
         self.data = prepare_analysis_groups(data)
         self.model_df = self._build_model_columns()
@@ -66,7 +78,7 @@ class CoxAnalysis:
         model_df["hormone_negative"] = (df["Hormone Status"] == "Negative").astype(int)
 
         model_df["race_black"] = (df["Race"] == "Black").astype(int)
-        model_df["race_other"] = df["Race"].str.startswith("Other").astype(int)
+        model_df["race_other"] = (df["Race"] == OTHER_RACE).astype(int)
 
         return model_df
 

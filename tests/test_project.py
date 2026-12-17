@@ -9,6 +9,7 @@ from streamlit.testing.v1 import AppTest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from analysis_groups import prepare_analysis_groups
+from cox_analysis import CoxAnalysis
 
 
 class ProjectTests(unittest.TestCase):
@@ -29,6 +30,28 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(int(grouped["Death Event"].sum()), 616)
         self.assertEqual(set(grouped["Hormone Status"]), {"Positive", "Negative"})
         self.assertFalse(grouped["Age Group"].isna().any())
+
+    def test_cox_race_encoding(self):
+        data = pd.read_csv(
+            ROOT / "data/seer_breast_cancer_cleaned.csv", nrows=3
+        )
+        data["Race"] = [
+            "White", "Black",
+            "Other (American Indian/AK Native, Asian/Pacific Islander)",
+        ]
+        model = CoxAnalysis(data).model_df
+        indicators = model[["race_black", "race_other"]].values.tolist()
+        self.assertEqual(indicators, [[0, 0], [1, 0], [0, 1]])
+
+    def test_cox_rejects_unsupported_race(self):
+        data = pd.read_csv(
+            ROOT / "data/seer_breast_cancer_cleaned.csv", nrows=3
+        )
+        for label in ["Unknown", "", "   ", None, pd.NA, "Other unknown"]:
+            with self.subTest(label=label):
+                data.loc[1, "Race"] = label
+                with self.assertRaisesRegex(ValueError, "Race"):
+                    CoxAnalysis(data)
 
     def test_homepage(self):
         app = self.open_page("app.py")
